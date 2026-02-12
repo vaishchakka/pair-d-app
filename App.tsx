@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   View,
   Text,
+  TextInput,
   StyleSheet,
   Animated,
   Easing,
@@ -25,8 +26,14 @@ const OVAL_WIDTH_LOADING = 120;
 const OVAL_HEIGHT_LOADING = 170;
 const LOWER_HALF_HEIGHT = SCREEN_HEIGHT * 0.68;
 
+type AuthPanel = null | "sign-in" | "sign-up";
+
+type SignUpRole = "creator" | "user";
+
 export default function App() {
   const [loadingDone, setLoadingDone] = useState(false);
+  const [authPanel, setAuthPanel] = useState<AuthPanel>(null);
+  const [signUpRole, setSignUpRole] = useState<SignUpRole>("creator");
   const loadingWidth = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -46,6 +53,55 @@ export default function App() {
     outputRange: [0, LOADING_BAR_WIDTH],
   });
 
+  if (loadingDone && (authPanel === "sign-in" || authPanel === "sign-up")) {
+    return (
+      <View style={styles.panelScreen}>
+        <Pressable style={styles.backButton} onPress={() => setAuthPanel(null)}>
+          <Text style={styles.backButtonText}>← Back</Text>
+        </Pressable>
+        {authPanel === "sign-up" && (
+          <View style={styles.roleToggleWrap}>
+            <View style={styles.roleToggle}>
+              <Pressable
+                style={[styles.roleTab, signUpRole === "creator" && styles.roleTabActive]}
+                onPress={() => setSignUpRole("creator")}
+              >
+                <Text style={[styles.roleTabText, signUpRole === "creator" && styles.roleTabTextActive]}>Creator</Text>
+              </Pressable>
+              <Pressable
+                style={[styles.roleTab, signUpRole === "user" && styles.roleTabActiveUser]}
+                onPress={() => setSignUpRole("user")}
+              >
+                <Text style={[styles.roleTabTextUser, signUpRole === "user" && styles.roleTabTextActiveUser]}>User</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+        <View style={styles.panelGreen} />
+        <View style={styles.panelContent}>
+          <Text style={styles.panelTitle}>{authPanel === "sign-in" ? "Sign In" : "Sign Up"}</Text>
+          {authPanel === "sign-in" ? (
+            <>
+              <TextInput style={styles.panelInput} placeholder="Username" placeholderTextColor="#9ca3af" />
+              <TextInput style={[styles.panelInput, styles.panelInputSpacer]} placeholder="Password" placeholderTextColor="#9ca3af" secureTextEntry />
+            </>
+          ) : (
+            <>
+              <TextInput style={styles.panelInput} placeholder="Email Address" placeholderTextColor="#9ca3af" keyboardType="email-address" />
+              <TextInput style={[styles.panelInput, styles.panelInputSpacer]} placeholder="Username" placeholderTextColor="#9ca3af" />
+              <TextInput style={[styles.panelInput, styles.panelInputSpacer]} placeholder="Password" placeholderTextColor="#9ca3af" secureTextEntry />
+              <TextInput style={[styles.panelInput, styles.panelInputSpacer]} placeholder="Confirm Password" placeholderTextColor="#9ca3af" secureTextEntry />
+              <TextInput style={[styles.panelInput, styles.panelInputSpacer]} placeholder="Student Email" placeholderTextColor="#9ca3af" keyboardType="email-address" />
+            </>
+          )}
+          <Pressable style={styles.panelSubmit}>
+            <Text style={styles.panelSubmitText}>{authPanel === "sign-in" ? "Sign In" : "Create Account"}</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+
   if (loadingDone) {
     return (
       <View style={styles.authScreen}>
@@ -53,10 +109,10 @@ export default function App() {
         <View style={styles.authLeaf} pointerEvents="none" />
         <View style={styles.authButtonsWrap}>
           <View style={styles.authButtons}>
-            <Pressable style={styles.authButton} onPress={() => {}}>
+            <Pressable style={styles.authButton} onPress={() => setAuthPanel("sign-in")}>
               <Text style={styles.authButtonText}>Sign In</Text>
             </Pressable>
-            <Pressable style={[styles.authButton, styles.authButtonSpacer]} onPress={() => {}}>
+            <Pressable style={[styles.authButton, styles.authButtonSpacer]} onPress={() => setAuthPanel("sign-up")}>
               <Text style={styles.authButtonText}>Sign Up</Text>
             </Pressable>
           </View>
@@ -189,5 +245,113 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: 17,
     fontWeight: "700",
+  },
+  panelScreen: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  backButton: {
+    position: "absolute",
+    top: 56,
+    left: 20,
+    zIndex: 10,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+  },
+  backButtonText: {
+    color: COLORS.text,
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  panelGreen: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: SCREEN_WIDTH * 0.88,
+    height: SCREEN_HEIGHT * 0.78,
+    backgroundColor: COLORS.leaf,
+    borderTopLeftRadius: 320,
+  },
+  panelContent: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: SCREEN_WIDTH * 0.88,
+    height: SCREEN_HEIGHT * 0.78,
+    paddingHorizontal: 32,
+    paddingTop: 48,
+    paddingBottom: 48,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  panelTitle: {
+    color: "#FFFFFF",
+    fontSize: 28,
+    fontWeight: "700",
+    marginBottom: 28,
+  },
+  panelInput: {
+    width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    fontSize: 16,
+    color: COLORS.text,
+  },
+  panelInputSpacer: {
+    marginTop: 14,
+  },
+  panelSubmit: {
+    width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 24,
+  },
+  panelSubmitText: {
+    color: COLORS.text,
+    fontSize: 17,
+    fontWeight: "700",
+  },
+  roleToggleWrap: {
+    position: "absolute",
+    top: 96,
+    left: 20,
+    zIndex: 10,
+  },
+  roleToggle: {
+    flexDirection: "row",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 999,
+    padding: 4,
+  },
+  roleTab: {
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+  },
+  roleTabActive: {
+    backgroundColor: COLORS.leaf,
+  },
+  roleTabActiveUser: {
+    backgroundColor: COLORS.leaf,
+  },
+  roleTabText: {
+    color: COLORS.text,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  roleTabTextActive: {
+    color: "#FFFFFF",
+  },
+  roleTabTextUser: {
+    color: COLORS.text,
+    fontSize: 15,
+    fontWeight: "600",
+  },
+  roleTabTextActiveUser: {
+    color: "#FFFFFF",
   },
 });
